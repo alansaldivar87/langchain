@@ -53,3 +53,10 @@ uv run --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/langchain-course/langchain-
 ```
 
 For project-specific settings, copy `projects/hello-world/.env.example` to `.env.local` in the same folder and run `uv run --env-file .env.local python main.py`.
+
+## Verify a live LangSmith trace
+
+1. From `shared/`, run the offline checks with `uv run python -m unittest`.
+2. In your own terminal, open the lesson folder and run the lesson with a recognizable, non-sensitive input. For Hello World, run `uv run python main.py --course-env` from `projects/hello-world/`. At the prompt, enter `Grace Hopper helped develop COBOL.` and wait for the summary.
+3. Open the lesson’s agent in [LangSmith](https://smith.langchain.com/). For Hello World, select **langchain-course-hello-world**. Choose **Tracing** in the sidebar and **Local** in the **Environment** dropdown.
+4. Open the newest trace row (`RunnableSequence` for Hello World). Match the input and output to your terminal run to confirm that LangSmith received it. If the row is missing, refresh the table and check the terminal for a tracing warning.
