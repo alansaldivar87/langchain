@@ -1,9 +1,7 @@
 import argparse
 from pathlib import Path
 
-from course_config.env import load_env
-from langchain_core.prompts import PromptTemplate
-from langchain_openai import ChatOpenAI
+from course_config.env import configure_tracing, load_env
 
 OPENAI_MODEL = "gpt-4.1-mini"
 
@@ -11,8 +9,13 @@ OPENAI_MODEL = "gpt-4.1-mini"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--course-env", action="store_true", help="Load the local course settings.")
+    project_dir = Path(__file__).resolve().parent
     if parser.parse_args().course_env:
-        load_env(project_dir=Path(__file__).resolve().parent)
+        load_env(project_dir=project_dir)
+    configure_tracing(project_dir=project_dir)
+
+    from langchain_core.prompts import PromptTemplate
+    from langchain_openai import ChatOpenAI
 
     summary_template = (
         "Using only the information below, write a short summary of who this person is\n"

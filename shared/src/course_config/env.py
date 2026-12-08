@@ -5,6 +5,15 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 
+def configure_tracing(*, project_dir: Path) -> None:
+    # LangSmith rejects a legacy project name alongside an agent destination.
+    for key in ("LANGSMITH_PROJECT", "LANGCHAIN_PROJECT", "LANGCHAIN_SESSION", "LANGSMITH_SESSION"):
+        os.environ.pop(key, None)
+    os.environ["LANGSMITH_ENDPOINT"] = "https://api.smith.langchain.com"
+    os.environ["LANGSMITH_AGENT_ID"] = f"langchain-course-{project_dir.name}"
+    os.environ["LANGSMITH_AGENT_ENVIRONMENT"] = "local"
+
+
 def load_env(*, project_dir: Path) -> None:
     if sys.platform == "win32":
         config_dir = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local")

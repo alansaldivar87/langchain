@@ -28,7 +28,9 @@ Keep the settings for your course services outside the repository. Create the fo
 
 On Linux and macOS, setting `XDG_CONFIG_HOME` replaces the `~/.config` part of the path.
 
-Keep the existing `OPENAI_API_KEY` entry. To add another variable, add a line with its name and value, for example `COURSE_TOPIC=hello-world`. Real keys belong only in the local file. Tools with access to that file can read its contents.
+Keep `OPENAI_API_KEY`, `GOOGLE_API_KEY`, and `LANGSMITH_API_KEY` in the private settings file. Set `LANGSMITH_TRACING=true` there to enable tracing.
+
+Hello World sends traces to **langchain-course-hello-world → Tracing → Local**. For each new lesson, register an agent in LangSmith with the ID `langchain-course-<folder-name>`. Call `configure_tracing(project_dir=project_dir)` from `course_config.env` at startup after loading settings. The helper uses the lesson folder to set `LANGSMITH_AGENT_ID`, selects `local` for `LANGSMITH_AGENT_ENVIRONMENT`, and sets `LANGSMITH_ENDPOINT` to `https://api.smith.langchain.com`. It clears conflicting legacy project settings for the running process.
 
 From `projects/hello-world`, use the command for your terminal. `uv` loads the file before Python starts. Variables already set in the terminal take precedence.
 

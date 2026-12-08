@@ -3,7 +3,28 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from course_config.env import load_env
+from course_config.env import configure_tracing, load_env
+
+
+class ConfigureTracingTests(unittest.TestCase):
+    def test_each_lesson_routes_to_its_local_agent(self):
+        environment = {
+            "LANGSMITH_PROJECT": "other-course",
+            "LANGCHAIN_PROJECT": "old-project",
+            "LANGCHAIN_SESSION": "old-session",
+            "LANGSMITH_SESSION": "old-session",
+            "LANGSMITH_TRACING": "false",
+        }
+        with patch("os.environ", environment):
+            for lesson in ("hello-world", "search-agent"):
+                with self.subTest(lesson=lesson):
+                    configure_tracing(project_dir=Path("projects") / lesson)
+                    self.assertEqual(environment, {
+                        "LANGSMITH_AGENT_ID": f"langchain-course-{lesson}",
+                        "LANGSMITH_AGENT_ENVIRONMENT": "local",
+                        "LANGSMITH_ENDPOINT": "https://api.smith.langchain.com",
+                        "LANGSMITH_TRACING": "false",
+                    })
 
 
 class LoadEnvTests(unittest.TestCase):
