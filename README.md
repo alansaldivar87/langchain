@@ -14,14 +14,14 @@ Next up after Hello World are Search Agent, Agents Under the Hood, and RAG Gist.
 
 ## OpenAI API key setup
 
-Use one personal, course-only key across the projects and save it in your password manager. Each app reads the same environment variable, `OPENAI_API_KEY`. You can keep a separate Python virtual environment for each project without copying the key into project folders.
+The course projects can share one personal, course-only API key. On Windows, keep the local settings file at `%LOCALAPPDATA%\langchain-course\openai.env`, outside the repository.
 
-When a lesson first needs OpenAI, open a separate PowerShell 7.1 or later terminal. Run this command, then paste the key at the masked prompt:
+Keep the existing `OPENAI_API_KEY` entry. To add another variable, add a line with its name and value, for example `COURSE_TOPIC=hello-world`. Real keys belong only in the local file. Tools with access to that file can read its contents.
 
-```powershell
-$env:OPENAI_API_KEY = Read-Host "Paste your course API key" -MaskInput
+When a lesson needs the settings, review the code and run it yourself from the project folder in Git Bash:
+
+```bash
+env -u OPENAI_API_KEY uv run --env-file "$(cygpath -m "$LOCALAPPDATA")/langchain-course/openai.env" python main.py
 ```
 
-Review the lesson code, then run it yourself from the active project folder in that terminal. Programs launched there inherit the key, so launch Codex separately. Close the terminal after the lesson and repeat the setup for your next session.
-
-Keep the key out of chat, source files, and Git. The repository ignores `.env` files, but tools with filesystem access can still read them. [OpenAI API key safety](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)
+This uses the file's copy of `OPENAI_API_KEY` even if the shell already has an empty value. Python can read the loaded variables with its standard library, for example `os.getenv("COURSE_TOPIC")` after `import os`.
