@@ -165,6 +165,17 @@ wheels = [
 ]
 
 [[package]]
+name = "course-config"
+version = "0.1.0"
+source = { editable = "../../shared" }
+dependencies = [
+    { name = "python-dotenv" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "python-dotenv", specifier = ">=1.2.4" }]
+
+[[package]]
 name = "distro"
 version = "1.9.0"
 source = { registry = "https://pypi.org/simple" }
@@ -187,16 +198,16 @@ name = "hello-world"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "course-config" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
-    { name = "python-dotenv" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "course-config", editable = "../../shared" },
     { name = "langchain-core", specifier = ">=1.9.2" },
     { name = "langchain-openai", specifier = ">=1.8.8" },
-    { name = "python-dotenv", specifier = ">=1.2.4" },
 ]
 
 [[package]]

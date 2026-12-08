@@ -12,6 +12,11 @@ When a lesson switches to a project branch, open the matching folder here. Run t
 
 Next up after Hello World are Search Agent, Agents Under the Hood, and RAG Gist. The [instructor's project index](https://github.com/emarco177/langchain-course) links to the reference implementations.
 
+## Running the shared tests
+
+From `shared/`, run `uv run python -m unittest`. Python discovers the tests in
+`tests/`. Run them after changing the shared loader and before pushing.
+
 ## Course environment settings
 
 Keep the settings for your course services outside the repository. Create the folder and file on each machine where you run the lessons.
