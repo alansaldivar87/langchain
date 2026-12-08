@@ -11,10 +11,10 @@ def load_env():
         config_dir = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
     else:
         config_dir = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
-    # To load a .env beside main.py, use settings = Path(__file__).with_name(".env").
-    settings = config_dir / "langchain-course" / "langchain-course.env"
+    course_file = config_dir / "langchain-course" / "langchain-course.env"
+    settings = course_file if course_file.exists() else Path(__file__).with_name(".env")
     if not settings.is_file():
-        raise SystemExit(f"Course settings file missing: {settings}")
+        raise SystemExit(f"Expected a settings file at {settings} (course file: {course_file}).")
     load_dotenv(settings, override=True, interpolate=False, encoding="utf-8-sig")
 
 

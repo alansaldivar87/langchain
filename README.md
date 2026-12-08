@@ -25,10 +25,24 @@ On Linux and macOS, setting `XDG_CONFIG_HOME` replaces the `~/.config` part of t
 
 Keep the existing `OPENAI_API_KEY` entry. To add another variable, add a line with its name and value, for example `COURSE_TOPIC=hello-world`. Real keys belong only in the local file. Tools with access to that file can read its contents.
 
-When Hello World needs those settings, review the code and run this command yourself from its project folder in your terminal.
+From `projects/hello-world`, use the command for your terminal. `uv` loads the file before Python starts. Variables already set in the terminal take precedence.
+
+**Windows (Git Bash)**
 
 ```bash
-uv run python main.py --course-env
+uv run --env-file "$(cygpath -m "$LOCALAPPDATA")/langchain-course/langchain-course.env" python main.py
 ```
 
-With `--course-env`, values in the file take precedence for that Python process. Lesson code can access a setting by name, for example `os.getenv("COURSE_TOPIC")`. Omit the flag to run the starter without loading the file.
+**Windows (PowerShell)**
+
+```powershell
+uv run --env-file "$($env:LOCALAPPDATA.Replace('\','/'))/langchain-course/langchain-course.env" python main.py
+```
+
+**Linux and macOS**
+
+```bash
+uv run --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/langchain-course/langchain-course.env" python main.py
+```
+
+For project-specific settings, copy `projects/hello-world/.env.example` to `.env.local` in the same folder and run `uv run --env-file .env.local python main.py`.
