@@ -12,16 +12,23 @@ When a lesson switches to a project branch, open the matching folder here. Run t
 
 Next up after Hello World are Search Agent, Agents Under the Hood, and RAG Gist. The [instructor's project index](https://github.com/emarco177/langchain-course) links to the reference implementations.
 
-## OpenAI API key setup
+## Course environment settings
 
-The course projects can share one personal, course-only API key. On Windows, keep the local settings file at `%LOCALAPPDATA%\langchain-course\openai.env`, outside the repository.
+Keep the settings for your course services outside the repository. Create the folder and file on each machine where you run the lessons.
+
+| Platform | Course settings file |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\langchain-course\langchain-course.env` |
+| Linux and macOS | `~/.config/langchain-course/langchain-course.env` |
+
+On Linux and macOS, setting `XDG_CONFIG_HOME` replaces the `~/.config` part of the path.
 
 Keep the existing `OPENAI_API_KEY` entry. To add another variable, add a line with its name and value, for example `COURSE_TOPIC=hello-world`. Real keys belong only in the local file. Tools with access to that file can read its contents.
 
-When a lesson needs the settings, review the code and run it yourself from the project folder in Git Bash:
+When Hello World needs those settings, review the code and run this command yourself from its project folder in your terminal.
 
 ```bash
-env -u OPENAI_API_KEY uv run --env-file "$(cygpath -m "$LOCALAPPDATA")/langchain-course/openai.env" python main.py
+uv run python main.py --course-env
 ```
 
-This uses the file's copy of `OPENAI_API_KEY` even if the shell already has an empty value. Python can read the loaded variables with its standard library, for example `os.getenv("COURSE_TOPIC")` after `import os`.
+With `--course-env`, values in the file take precedence for that Python process. Lesson code can access a setting by name, for example `os.getenv("COURSE_TOPIC")`. Omit the flag to run the starter without loading the file.

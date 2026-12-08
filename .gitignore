@@ -1,6 +1,7 @@
 # Local credentials
 .env
 .env.*
+langchain-course.env
 !.env.example
 
 # Project virtual environments
