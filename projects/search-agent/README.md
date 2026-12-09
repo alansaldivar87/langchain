@@ -1,7 +1,12 @@
 # Search Agent
 
-The current version uses a prompt template and a chat model to generate a short summary. The lesson follows the input from the template through the model to the final text.
+The [agent](main.py) passes your question to ChatOpenAI as a `HumanMessage`.
+The model can call the `search` tool to retrieve web results from Tavily.
+The program prints the final answer and exits.
 
-Start in this folder for the **Your First LangChain App** section. The [instructor's Hello World branch](https://github.com/emarco177/langchain-course/tree/project/hello-world) is the reference for this build.
+Follow the [setup instructions](../../README.md#course-environment-settings), then run
+`make run project=search-agent` from the repository root. Without GNU Make, use
+`uv run course.py run search-agent`.
 
-Run `uv run python main.py --course-env` from this folder and enter the text you want to summarize. The [shared loader](../../shared/src/course_config/env.py) looks for the external `langchain-course.env` first, then falls back to this project's `.env`. You can also supply settings with the [`uv run --env-file` command for your terminal](../../README.md#course-environment-settings).
+See the [example question](../../README.md#run-search-agent) and
+[LangSmith trace walkthrough](../../README.md#verify-a-live-langsmith-trace).

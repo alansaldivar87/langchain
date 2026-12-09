@@ -2,23 +2,30 @@
 
 My projects from Eden Marco's [LangChain course on Udemy](https://www.udemy.com/course/langchain/). Each build has its own folder under `projects/`.
 
-| Project | What I'll practice |
-| --- | --- |
-| [Search Agent](projects/search-agent/) | Use a prompt template and a chat model to build a simple chain. |
+## Run Search Agent
+
+[Search Agent](projects/search-agent/) takes one question, lets ChatOpenAI decide
+whether to search the web with Tavily, and prints the final answer.
+
+1. Install uv and add `OPENAI_API_KEY` and `TAVILY_API_KEY` to your [private course settings](#course-environment-settings).
+2. From the repository root, run `make run project=search-agent`. If GNU Make is unavailable, run `uv run course.py run search-agent`.
+3. At `What would you like to search for?`, try `Search the web for the latest Python release and include the official release link.`
+
+Run the command again to ask another question.
 
 ## Commands from the repository root
 
-With uv installed, choose a folder name from `uv run course.py list`.
-The runner discovers each `projects/<name>/pyproject.toml` automatically.
+Use `make list` to see available lessons. The runner discovers each
+`projects/<name>/pyproject.toml` automatically. Replace `search-agent` with the folder name.
 
-| Task | uv | Optional GNU Make shortcut |
+| Task | GNU Make | uv fallback |
 | --- | --- | --- |
-| List lessons | `uv run course.py list` | `make list` |
-| Run a lesson | `uv run course.py run search-agent` | `make run project=search-agent` |
-| Format a lesson | `uv run course.py format search-agent` | `make format project=search-agent` |
-| Check a lesson | `uv run course.py format-check search-agent` | `make format-check project=search-agent` |
-| Format everything | `uv run course.py format --all` | `make format-all` |
-| Check everything | `uv run course.py format-check --all` | `make format-check-all` |
+| List lessons | `make list` | `uv run course.py list` |
+| Run a lesson | `make run project=search-agent` | `uv run course.py run search-agent` |
+| Format a lesson | `make format project=search-agent` | `uv run course.py format search-agent` |
+| Check a lesson | `make format-check project=search-agent` | `uv run course.py format-check search-agent` |
+| Format everything | `make format-all` | `uv run course.py format --all` |
+| Check everything | `make format-check-all` | `uv run course.py format-check --all` |
 
 Running a lesson starts `uv run python main.py --course-env` inside its own
 folder. Formatting uses the tools in `shared/.venv`. The `--all` option
@@ -26,7 +33,7 @@ includes every lesson, the shared code and the root runner.
 
 ## Following the course
 
-When a lesson switches to a project branch, open the matching folder here. Run the lesson's `uv` commands from that folder so each project keeps its own dependencies and virtual environment.
+When a lesson switches to a project branch, open the matching folder here. Run dependency commands such as `uv add` from that folder so each project keeps its own dependencies and virtual environment.
 
 Next up after Search Agent are Agents Under the Hood and RAG Gist. The [instructor's project index](https://github.com/emarco177/langchain-course) links to the reference implementations.
 
@@ -67,11 +74,19 @@ Keep the settings for your course services outside the repository. Create the fo
 
 On Linux and macOS, setting `XDG_CONFIG_HOME` replaces the `~/.config` part of the path.
 
-Keep `OPENAI_API_KEY`, `GOOGLE_API_KEY`, and `LANGSMITH_API_KEY` in the private settings file. Set `LANGSMITH_TRACING=true` there to enable tracing.
+Search Agent uses `OPENAI_API_KEY` for ChatOpenAI and `TAVILY_API_KEY` for web searches.
+To enable tracing, add `LANGSMITH_API_KEY` and set `LANGSMITH_TRACING=true`.
+Keep keys for other lessons, such as `GOOGLE_API_KEY`, in the same private file.
+
+The root run command loads the course file automatically. If it is missing, the
+[shared loader](shared/src/course_config/env.py) falls back to the lesson's `.env`.
+Values in the selected file override matching terminal variables.
 
 Search Agent sends traces to **langchain-course-search-agent → Tracing → Local**. LangSmith kept the original ID `langchain-course-hello-world` when the agent was renamed. The shared helper uses that ID for Search Agent to preserve trace history. For each new lesson, register an agent in LangSmith with the ID `langchain-course-<folder-name>`. Call `configure_tracing(project_dir=project_dir)` from `course_config.env` at startup after loading settings. The helper uses the lesson folder to set `LANGSMITH_AGENT_ID`, selects `local` for `LANGSMITH_AGENT_ENVIRONMENT`, and sets `LANGSMITH_ENDPOINT` to `https://api.smith.langchain.com`. It clears conflicting legacy project settings for the running process.
 
-From `projects/search-agent`, use the command for your terminal. `uv` loads the file before Python starts. Variables already set in the terminal take precedence.
+### Optional manual environment loading
+
+To load settings directly with uv, run the command for your terminal from `projects/search-agent`. `uv` loads the file before Python starts. Variables already set in the terminal take precedence.
 
 **Windows (Git Bash)**
 
@@ -95,7 +110,7 @@ For project-specific settings, copy `projects/search-agent/.env.example` to `.en
 
 ## Verify a live LangSmith trace
 
-1. From `shared/`, run the offline checks with `uv run python -m unittest`.
-2. In your own terminal, open the lesson folder and run the lesson with a recognizable, non-sensitive input. For Search Agent, run `uv run python main.py --course-env` from `projects/search-agent/`. At the prompt, enter `Grace Hopper helped develop COBOL.` and wait for the summary.
-3. Open the lesson’s agent in [LangSmith](https://smith.langchain.com/). For Search Agent, select **langchain-course-search-agent**. Choose **Tracing** in the sidebar and **Local** in the **Environment** dropdown.
-4. Open the newest trace row (`RunnableSequence` for Search Agent). Match the input and output to your terminal run to confirm that LangSmith received it. If the row is missing, refresh the table and check the terminal for a tracing warning.
+1. Enable tracing in the [course settings](#course-environment-settings).
+2. From the repository root, run `make run project=search-agent` and enter the [example question](#run-search-agent).
+3. In [LangSmith](https://smith.langchain.com/), open **langchain-course-search-agent → Tracing → Local**.
+4. Find the latest trace matching your question and compare its final answer with the terminal output. Expand the trace to see the model calls and any `search` tool calls. The agent can answer without calling Tavily.
