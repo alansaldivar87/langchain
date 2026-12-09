@@ -35,13 +35,36 @@ def search(query: str) -> list[dict]:
 def run_search_agent():
     tools = [search]
     llm = ChatOpenAI(model=OPENAI_MODEL, temperature=0)
-    agent = create_agent(model=llm, tools=tools)
+    agent = create_agent(
+        model=llm,
+        tools=tools,
+        system_prompt=(
+            "You are a web researcher. Treat a name or short phrase as a search "
+            "query. Use the search tool before asking for clarification. If several "
+            "matches are plausible, briefly describe them and ask which one the "
+            "user means. Include source links for findings. Use the conversation "
+            "history to understand follow-up questions."
+        ),
+    )
 
-    query = input("What would you like to search for? ").strip()
-    if not query:
-        return
-    result = agent.invoke({"messages": [HumanMessage(content=query)]})
-    print(result["messages"][-1].content)
+    messages = []
+    print("Ask a question or type 'exit' to end the conversation.")
+    while True:
+        try:
+            query = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+
+        if query.lower() in ("exit", "quit"):
+            break
+        if not query:
+            continue
+
+        messages.append(HumanMessage(content=query))
+        result = agent.invoke({"messages": messages})
+        messages = result["messages"]
+        print("Agent:", messages[-1].content)
 
 
 def run_summarizer():

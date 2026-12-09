@@ -4,14 +4,15 @@ My projects from Eden Marco's [LangChain course on Udemy](https://www.udemy.com/
 
 ## Run Search Agent
 
-[Search Agent](projects/search-agent/) takes one question, lets ChatOpenAI decide
-whether to search the web with Tavily, and prints the final answer.
+[Search Agent](projects/search-agent/) uses ChatOpenAI and Tavily to research
+questions on the web. You can ask follow-up questions in the same session.
 
 1. Install uv and add `OPENAI_API_KEY` and `TAVILY_API_KEY` to your [private course settings](#course-environment-settings).
 2. From the repository root, run `make run project=search-agent`. If GNU Make is unavailable, run `uv run course.py run search-agent`.
-3. At `What would you like to search for?`, try `Search the web for the latest Python release and include the official release link.`
+3. At `You:`, try `Search the web for the latest Python release and include the official release link.`
+4. Follow up with `What changed in that release?`
 
-Run the command again to ask another question.
+Type `exit` or `quit` to end the session. A new session starts with an empty history.
 
 ## Commands from the repository root
 
