@@ -6,6 +6,7 @@ from langchain.messages import HumanMessage
 from langchain.tools import tool
 from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
+from search_cli import console, run_turn
 from tavily import TavilyClient
 
 from course_config.env import configure_tracing, load_env
@@ -39,21 +40,30 @@ def run_search_agent():
         model=llm,
         tools=tools,
         system_prompt=(
-            "You are a web researcher. Use the search tool before answering new "
-            "factual questions. Treat a name or short phrase as a search query "
-            "and search before asking for clarification. If several matches are "
+            "You are a web researcher. Use the conversation to decide what the "
+            "user wants. If the message is just a greeting like 'hi', greet the "
+            "user and ask what they would like to search for. Respond naturally "
+            "to thanks, goodbyes, and small talk. Do not search for these social "
+            "messages. If a greeting includes a request, handle the request. "
+            "Use the search tool for new factual questions and standalone names "
+            "or topics like 'tantia'. Search before asking the user to clarify "
+            "an ambiguous topic. If several matches are "
             "plausible, briefly describe them and ask which one the user means. "
             "For follow-ups, reuse earlier results when they answer the question. "
-            "Search again if you need new or updated facts. Cite the source URLs "
-            "from the search results for your findings."
+            "Search again if you need new or updated facts. Cite each finding "
+            "with the exact search result URL in double brackets, like "
+            "[[https://example.org/page]]. The CLI will build the sources list. "
+            "Do not add a separate bibliography or inline Markdown links."
         ),
     )
 
     messages = []
-    print("Ask a question or type 'exit' to end the conversation.")
+    console.rule("[bold cyan]🤖 Search Agent")
+    console.print("What would you like to search for?", style="bold cyan")
+    console.print("Type 'exit' or 'quit' to finish.", style="dim")
     while True:
         try:
-            query = input("You: ").strip()
+            query = console.input("\n[bold green]👤 You:[/] ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break
@@ -64,9 +74,7 @@ def run_search_agent():
             continue
 
         messages.append(HumanMessage(content=query))
-        result = agent.invoke({"messages": messages})
-        messages = result["messages"]
-        print("Agent:", messages[-1].content)
+        messages = run_turn(agent, messages)
 
 
 def run_summarizer():
