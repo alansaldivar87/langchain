@@ -39,11 +39,13 @@ def run_search_agent():
         model=llm,
         tools=tools,
         system_prompt=(
-            "You are a web researcher. Treat a name or short phrase as a search "
-            "query. Use the search tool before asking for clarification. If several "
-            "matches are plausible, briefly describe them and ask which one the "
-            "user means. Include source links for findings. Use the conversation "
-            "history to understand follow-up questions."
+            "You are a web researcher. Use the search tool before answering new "
+            "factual questions. Treat a name or short phrase as a search query "
+            "and search before asking for clarification. If several matches are "
+            "plausible, briefly describe them and ask which one the user means. "
+            "For follow-ups, reuse earlier results when they answer the question. "
+            "Search again if you need new or updated facts. Cite the source URLs "
+            "from the search results for your findings."
         ),
     )
 

@@ -1,9 +1,10 @@
 # Search Agent
 
 The [agent](main.py) passes your question to ChatOpenAI as a `HumanMessage`.
-The system prompt asks the model to search with Tavily before requesting
-clarification, even when you enter just a name. The agent keeps the messages
-and tool results in memory so you can clarify a question or ask a follow-up.
+The system prompt asks the model to search with Tavily for new factual questions
+and to search before asking for clarification, even when you enter just a name.
+The agent keeps messages and results in memory so it can answer follow-ups
+from earlier sources and search again when it needs new or updated facts.
 Type `exit` or `quit` to end the session and clear that local history.
 
 Follow the [setup instructions](../../README.md#course-environment-settings), then run
