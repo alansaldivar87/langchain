@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: format-python
+        name: Sort imports and format Python
+        entry: uv run --locked --project shared shared/format.py
+        language: system
+        files: ^(course\.py|(projects|shared)/.*\.pyi?)$
+        require_serial: true

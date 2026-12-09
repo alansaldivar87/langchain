@@ -1,13 +1,15 @@
 [project]
-name = "hello-world"
+name = "search-agent"
 version = "0.1.0"
-description = "Hello World project for the LangChain course"
+description = "Search Agent project for the LangChain course"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "course-config",
     "langchain-core>=1.9.2",
     "langchain-openai>=1.8.8",
+    "langchain-tavily>=0.2.18",
+    "tavily-python>=0.8.5",
 ]
 
 [tool.uv.sources]

@@ -8,7 +8,9 @@ OPENAI_MODEL = "gpt-4.1-mini"
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--course-env", action="store_true", help="Load the local course settings.")
+    parser.add_argument(
+        "--course-env", action="store_true", help="Load the local course settings."
+    )
     project_dir = Path(__file__).resolve().parent
     if parser.parse_args().course_env:
         load_env(project_dir=project_dir)

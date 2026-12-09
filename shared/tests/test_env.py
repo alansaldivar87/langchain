@@ -16,15 +16,21 @@ class ConfigureTracingTests(unittest.TestCase):
             "LANGSMITH_TRACING": "false",
         }
         with patch("os.environ", environment):
-            for lesson in ("hello-world", "search-agent"):
+            for lesson, agent_id in (
+                ("search-agent", "langchain-course-hello-world"),
+                ("rag-gist", "langchain-course-rag-gist"),
+            ):
                 with self.subTest(lesson=lesson):
                     configure_tracing(project_dir=Path("projects") / lesson)
-                    self.assertEqual(environment, {
-                        "LANGSMITH_AGENT_ID": f"langchain-course-{lesson}",
-                        "LANGSMITH_AGENT_ENVIRONMENT": "local",
-                        "LANGSMITH_ENDPOINT": "https://api.smith.langchain.com",
-                        "LANGSMITH_TRACING": "false",
-                    })
+                    self.assertEqual(
+                        environment,
+                        {
+                            "LANGSMITH_AGENT_ID": agent_id,
+                            "LANGSMITH_AGENT_ENVIRONMENT": "local",
+                            "LANGSMITH_ENDPOINT": "https://api.smith.langchain.com",
+                            "LANGSMITH_TRACING": "false",
+                        },
+                    )
 
 
 class LoadEnvTests(unittest.TestCase):

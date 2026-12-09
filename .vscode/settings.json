@@ -1,0 +1,16 @@
+{
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  },
+  "black-formatter.path": [
+    "uv", "run", "--locked", "--project", "${workspaceFolder}/shared", "python", "-m", "black"
+  ],
+  "isort.path": [
+    "uv", "run", "--locked", "--project", "${workspaceFolder}/shared", "python", "-m", "isort"
+  ],
+  "isort.args": ["--settings-path", "${workspaceFolder}/shared/pyproject.toml"]
+}
