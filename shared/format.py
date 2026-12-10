@@ -1,4 +1,4 @@
-"""Run the shared development tools from the editable course checkout."""
+"""Sort imports and format Python files across the collection."""
 
 import argparse
 import subprocess
@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 SHARED = Path(__file__).resolve().parent
-TARGETS = [SHARED, SHARED.parent / "projects", SHARED.parent / "course.py"]
+TARGETS = [SHARED, SHARED.parent / "projects", SHARED.parent / "cli.py"]
 
 
 def main() -> int:

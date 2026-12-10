@@ -1,1 +1,1 @@
-"""Tests for the shared course configuration."""
+"""Tests for shared agent configuration."""

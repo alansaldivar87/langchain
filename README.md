@@ -1,117 +1,171 @@
-# LangChain course projects
+# LangChain Agent Collection
 
-My projects from Eden Marco's [LangChain course on Udemy](https://www.udemy.com/course/langchain/). Each build has its own folder under `projects/`.
+Independent Python projects that use LangChain to call tools, keep conversation
+history, and return structured answers. Each project has its own dependencies,
+lockfile, and virtual environment.
+
+## Available projects
+
+| Project | What it does | Key features |
+| --- | --- | --- |
+| [Search Agent](projects/search-agent/README.md) | Answers questions with live web research and numbered sources. | Tavily search, Pydantic responses, follow-up questions, optional LangSmith tracing |
 
 ## Run Search Agent
 
-[Search Agent](projects/search-agent/) uses ChatOpenAI and Tavily to research
-questions on the web. You can ask follow-up questions in the same session.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and add
+`OPENAI_API_KEY` and `TAVILY_API_KEY` to your [private settings](#environment-settings).
+Search Agent uses Python 3.12. From the repository root, run
 
-1. Install uv and add `OPENAI_API_KEY` and `TAVILY_API_KEY` to your [private course settings](#course-environment-settings).
-2. From the repository root, run `make run project=search-agent`. If GNU Make is unavailable, run `uv run course.py run search-agent`.
-3. At `You:`, try `Search the web for the latest Python release and include the official release link.`
-4. Follow up with `What changed in that release?`
+```bash
+make run project=search-agent
+```
+
+Without GNU Make, run `uv run cli.py run search-agent`.
+
+When you see **What would you like to search for?**, try these messages in order.
+
+| You type | What to look for |
+| --- | --- |
+| `hi` | A greeting and an invitation to search |
+| `What is the latest stable Python release? Include the official release link.` | A Tavily query, a result count, and numbered sources |
+| `Summarize that in one sentence.` | A follow-up that uses the previous answer |
 
 Type `exit` or `quit` to end the session. A new session starts with an empty history.
 
+## Architecture
+
+- [cli.py](cli.py) discovers projects by looking for `projects/<name>/pyproject.toml`.
+  The [Makefile](Makefile) provides shortcuts for the same commands.
+- Each project has a `main.py` entry point. The runner starts
+  `uv run python main.py --load-env` in the project's directory. Run
+  dependency commands such as `uv add` in that directory too.
+- [agent-config](shared/src/agent_config/env.py) provides the shared settings
+  loader and tracing configuration. Each project imports it as `agent_config`.
+- [shared/format.py](shared/format.py) runs isort and Black using the tools
+  installed in `shared/.venv`.
+
 ## Commands from the repository root
 
-Use `make list` to see available lessons. The runner discovers each
-`projects/<name>/pyproject.toml` automatically. Replace `search-agent` with the folder name.
+Replace `search-agent` with a folder name from `make list`.
 
 | Task | GNU Make | uv fallback |
 | --- | --- | --- |
-| List lessons | `make list` | `uv run course.py list` |
-| Run a lesson | `make run project=search-agent` | `uv run course.py run search-agent` |
-| Format a lesson | `make format project=search-agent` | `uv run course.py format search-agent` |
-| Check a lesson | `make format-check project=search-agent` | `uv run course.py format-check search-agent` |
-| Format everything | `make format-all` | `uv run course.py format --all` |
-| Check everything | `make format-check-all` | `uv run course.py format-check --all` |
+| List projects | `make list` | `uv run cli.py list` |
+| Run a project | `make run project=search-agent` | `uv run cli.py run search-agent` |
+| Format a project | `make format project=search-agent` | `uv run cli.py format search-agent` |
+| Check a project | `make format-check project=search-agent` | `uv run cli.py format-check search-agent` |
+| Format everything | `make format-all` | `uv run cli.py format --all` |
+| Check everything | `make format-check-all` | `uv run cli.py format-check --all` |
 
-Running a lesson starts `uv run python main.py --course-env` inside its own
-folder. Formatting uses the tools in `shared/.venv`. The `--all` option
-includes every lesson, the shared code and the root runner.
+## Environment settings
 
-## Following the course
+Create a private `.env` outside the repository. Use
+[Search Agent's example](projects/search-agent/.env.example) as a template.
+Keep real credentials out of Git, terminal output, and trace examples.
 
-When a lesson switches to a project branch, open the matching folder here. Run dependency commands such as `uv add` from that folder so each project keeps its own dependencies and virtual environment.
-
-Next up after Search Agent are Agents Under the Hood and RAG Gist. The [instructor's project index](https://github.com/emarco177/langchain-course) links to the reference implementations.
-
-## Formatting Python
-
-Run these commands from `shared/`. Like an npm script, `format.py` runs the
-project's local tools. On first use, uv creates `shared/.venv` and installs
-the locked dependencies.
-
-| Task | Command |
+| Platform | Shared settings file |
 | --- | --- |
-| Enable automatic formatting once per clone | `uv run --locked python -m pre_commit install` |
-| Sort imports with isort and format with Black | `uv run format.py` |
-| Check formatting without editing files | `uv run format.py --check` |
-| Format a single lesson | `uv run format.py ../projects/search-agent` |
+| Windows | `%LOCALAPPDATA%\langchain-agents\.env` |
+| Linux and macOS | `~/.config/langchain-agents/.env` |
 
-The default targets are `shared/`, `projects/` and `course.py`. The Git hook runs on staged
-Python files. If it edits a file, review the changes, stage them and retry the
-commit. GitHub Actions runs the read-only check on pull requests.
+On Linux and macOS, `XDG_CONFIG_HOME` replaces `~/.config` when set.
+The root run command loads the shared file. If it is missing, the loader
+uses `.env` in the project's own directory. Values in the selected file
+override matching terminal variables.
 
-For format on save, open the repository root in VS Code and install the
-recommended Black Formatter and isort extensions. Both use uv and the shared
-environment. Save explicitly to organize imports.
-
-## Running the shared tests
-
-From `shared/`, run `uv run python -m unittest`. Python discovers the tests in
-`tests/`. Run them after changing the shared loader and before pushing.
-
-## Course environment settings
-
-Keep the settings for your course services outside the repository. Create the folder and file on each machine where you run the lessons.
-
-| Platform | Course settings file |
+| Variable | Purpose |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\langchain-course\langchain-course.env` |
-| Linux and macOS | `~/.config/langchain-course/langchain-course.env` |
-
-On Linux and macOS, setting `XDG_CONFIG_HOME` replaces the `~/.config` part of the path.
-
-Search Agent uses `OPENAI_API_KEY` for ChatOpenAI and `TAVILY_API_KEY` for web searches.
-To enable tracing, add `LANGSMITH_API_KEY` and set `LANGSMITH_TRACING=true`.
-Keep keys for other lessons, such as `GOOGLE_API_KEY`, in the same private file.
-
-The root run command loads the course file automatically. If it is missing, the
-[shared loader](shared/src/course_config/env.py) falls back to the lesson's `.env`.
-Values in the selected file override matching terminal variables.
-
-Search Agent sends traces to **langchain-course-search-agent → Tracing → Local**. LangSmith kept the original ID `langchain-course-hello-world` when the agent was renamed. The shared helper uses that ID for Search Agent to preserve trace history. For each new lesson, register an agent in LangSmith with the ID `langchain-course-<folder-name>`. Call `configure_tracing(project_dir=project_dir)` from `course_config.env` at startup after loading settings. The helper uses the lesson folder to set `LANGSMITH_AGENT_ID`, selects `local` for `LANGSMITH_AGENT_ENVIRONMENT`, and sets `LANGSMITH_ENDPOINT` to `https://api.smith.langchain.com`. It clears conflicting legacy project settings for the running process.
+| `OPENAI_API_KEY` | ChatOpenAI model calls |
+| `TAVILY_API_KEY` | Web searches |
+| `LANGSMITH_API_KEY` | Optional LangSmith authentication |
+| `LANGSMITH_TRACING` | Set to `true` to enable tracing |
 
 ### Optional manual environment loading
 
-To load settings directly with uv, run the command for your terminal from `projects/search-agent`. `uv` loads the file before Python starts. Variables already set in the terminal take precedence.
+To load settings with uv before Python starts, run one of these commands
+from `projects/search-agent`. With this method, variables already set in
+the terminal take precedence.
+
+**Windows (PowerShell)**
+
+Use forward slashes and escape spaces so uv reads the entire path as one filename.
+
+```powershell
+$configDir = $env:LOCALAPPDATA.Replace('\', '/').Replace(' ', '\ ')
+uv run --env-file "$configDir/langchain-agents/.env" python main.py
+```
 
 **Windows (Git Bash)**
 
 ```bash
-uv run --env-file "$(cygpath -m "$LOCALAPPDATA")/langchain-course/langchain-course.env" python main.py
-```
-
-**Windows (PowerShell)**
-
-```powershell
-uv run --env-file "$($env:LOCALAPPDATA.Replace('\','/'))/langchain-course/langchain-course.env" python main.py
+uv run --env-file "$(cygpath -m "$LOCALAPPDATA")/langchain-agents/.env" python main.py
 ```
 
 **Linux and macOS**
 
 ```bash
-uv run --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/langchain-course/langchain-course.env" python main.py
+uv run --env-file "${XDG_CONFIG_HOME:-$HOME/.config}/langchain-agents/.env" python main.py
 ```
 
-For project-specific settings, copy `projects/search-agent/.env.example` to `.env.local` in the same folder and run `uv run --env-file .env.local python main.py`.
+For project-specific settings, copy `.env.example` to `.env.local` in the
+project folder, fill in your values privately, and run
+`uv run --env-file .env.local python main.py`.
 
-## Verify a live LangSmith trace
+## LangSmith tracing
 
-1. Enable tracing in the [course settings](#course-environment-settings).
-2. From the repository root, run `make run project=search-agent` and enter the [example question](#run-search-agent).
-3. In [LangSmith](https://smith.langchain.com/), open **langchain-course-search-agent → Tracing → Local**.
-4. Find the latest trace matching your question and compare its final answer with the terminal output. Expand the trace to see the model calls and any `search` tool calls. The agent can answer without calling Tavily.
+To enable tracing, add `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true`
+to your private settings. Traces can include prompts, answers, and tool
+results. Use non-sensitive examples when testing.
+
+Each project calls `configure_tracing(project_dir=project_dir)` from
+`agent_config.env` after loading settings. By default, the project folder
+name is the LangSmith agent ID. The helper selects the `local` environment,
+uses `https://api.smith.langchain.com`, and clears conflicting legacy
+project settings for this process.
+
+If an existing agent's ID differs from its display name, create a private
+`tracing.env` alongside the shared `.env`. Use the uppercase project folder
+name with hyphens replaced by underscores, followed by `_LANGSMITH_AGENT_ID`.
+For Search Agent, replace the placeholder below with the existing ID.
+
+```dotenv
+SEARCH_AGENT_LANGSMITH_AGENT_ID=<existing-agent-id>
+```
+
+The helper checks the project-specific variable in the process environment
+first, then `tracing.env`, then the folder name. Keep this file for IDs only.
+The helper sets `LANGSMITH_AGENT_ID` for the current process.
+
+### Verify a live LangSmith trace
+
+1. Enable tracing and run `make run project=search-agent` from the root.
+2. Try the [example conversation](#run-search-agent).
+3. In [LangSmith](https://smith.langchain.com/), open **search-agent → Tracing → Local**.
+4. Compare the greeting with the Python release question. Expand the latter
+   and look for a `search` call matching the query shown in the terminal.
+
+## Development and testing
+
+From `shared/`, run the following commands. On first use, uv creates the
+virtual environment and installs the locked dependencies.
+
+| Task | Command |
+| --- | --- |
+| Run configuration tests with dummy settings | `uv run --locked python -m unittest` |
+| Enable automatic formatting once per clone | `uv run --locked python -m pre_commit install` |
+| Sort imports and format Python | `uv run format.py` |
+| Check formatting without editing files | `uv run format.py --check` |
+| Format one project | `uv run format.py ../projects/search-agent` |
+
+The default targets are `shared/`, `projects/`, and `cli.py`. The Git hook
+runs on staged Python files. If it edits a file, review and stage the changes
+before retrying the commit. GitHub Actions checks formatting on pull requests.
+
+For format on save, open the repository root in VS Code and install the
+recommended Black Formatter and isort extensions. Both use uv and the shared
+environment. Save explicitly to organize imports.
+
+## Acknowledgments
+
+These projects are an extension of build on Eden Marco's [LangChain course](https://www.udemy.com/course/langchain/)
+and [reference implementations](https://github.com/emarco177/langchain-course).

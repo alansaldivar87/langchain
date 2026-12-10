@@ -1,4 +1,4 @@
-"""Run a lesson or use the shared formatters from the repository root."""
+"""List, run, and format projects in the LangChain Agent Collection."""
 
 import argparse
 import subprocess
@@ -15,11 +15,13 @@ def main() -> int:
     }
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="List available lessons")
-    run = commands.add_parser("run", help="Run a lesson with its course settings")
+    commands.add_parser("list", help="List available projects")
+    run = commands.add_parser("run", help="Run a project with local settings")
     run.add_argument("project", choices=projects)
     for name in ("format", "format-check"):
-        command = commands.add_parser(name, help=f"{name} one lesson or the whole repo")
+        command = commands.add_parser(
+            name, help=f"{name} one project or the whole repo"
+        )
         target = command.add_mutually_exclusive_group(required=True)
         target.add_argument("project", nargs="?", choices=projects)
         target.add_argument("--all", action="store_true")
@@ -33,7 +35,7 @@ def main() -> int:
         directory = projects[args.project]
         if not (directory / "main.py").is_file():
             parser.error(f"{args.project} has no main.py")
-        command = ["uv", "run", "python", "main.py", "--course-env"]
+        command = ["uv", "run", "python", "main.py", "--load-env"]
     else:
         directory = SHARED
         command = ["uv", "run", "--locked", "format.py"]

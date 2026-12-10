@@ -1,17 +1,18 @@
 [project]
 name = "search-agent"
 version = "0.1.0"
-description = "Search Agent project for the LangChain course"
+description = "Conversational web research with Tavily and structured citations"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "course-config",
+    "agent-config",
     "langchain-core>=1.9.2",
     "langchain-openai>=1.8.8",
     "langchain-tavily>=0.2.18",
+    "pydantic>=2,<3",
     "rich>=15.0.0",
     "tavily-python>=0.8.5",
 ]
 
 [tool.uv.sources]
-course-config = { path = "../../shared", editable = true }
+agent-config = { path = "../../shared", editable = true }
